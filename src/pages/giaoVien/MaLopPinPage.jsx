@@ -47,7 +47,7 @@ export default function MaLopPinPage() {
         <div className="min-w-0 flex-1 space-y-2">
           <p>Mã lớp: <b className="font-mono text-3xl tracking-widest">{p.ma}</b></p>
           <p className="break-all text-sm text-stone-500">{linkLop(p.ma)}</p>
-          <button onClick={() => navigator.clipboard.writeText(`Link vào app Nhật ký đọc sách${tenLop ? ` lớp ${tenLop}` : ''}: mở link, bấm tên em rồi nhập PIN.
+          <button onClick={() => navigator.clipboard.writeText(`Link vào app Nhật ký đọc sách${tenLop ? ` lớp ${tenLop}` : ''}: mở link, bấm tên em. Lần đầu nhập PIN trên phiếu, lần sau bấm tên là vào.
 ${linkLop(p.ma)}`)
             .then(() => toast.success('Đã chép — dán vào nhóm Zalo lớp'), () => toast.error('Không chép được, hãy bôi đen link ở trên để chép'))}
             className="mr-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white"><Copy size={14} aria-hidden /> Chép link gửi Zalo</button>
@@ -69,12 +69,15 @@ ${linkLop(p.ma)}`)
               {p.pinMoi[h.id] ? <span className="font-mono text-lg font-bold tracking-widest text-emerald-700">{p.pinMoi[h.id]}</span>
                 : h.bi_khoa ? <span className="text-sm text-rose-700">đang bị khoá (nhập sai nhiều)</span>
                 : <span className="text-sm text-stone-500">{h.co_pin ? 'đã có PIN' : 'chưa có PIN'}</span>}
-              {h.co_pin && <button disabled={p.dangLam} onClick={() => confirm(`Đặt PIN mới cho ${h.ho_ten}? PIN cũ hết dùng được.`) && p.datLai(h.id)}
+              {h.so_may > 0 && <button disabled={p.dangLam} onClick={() => confirm(`Đăng xuất ${h.ho_ten} khỏi ${h.so_may} máy đang nhớ? Lần sau em phải nhập PIN.`) && p.xoaMay(h.id)}
+                className="text-sm text-stone-600 underline" title="Máy mất, bạn khác dùng ké…">Nhớ trên {h.so_may} máy · Đăng xuất mọi máy</button>}
+              {h.co_pin && <button disabled={p.dangLam} onClick={() => confirm(`Đặt PIN mới cho ${h.ho_ten}? PIN cũ hết dùng được, các máy đang nhớ em cũng phải nhập lại.`) && p.datLai(h.id)}
                 className="text-sm text-emerald-700 underline">Đặt PIN mới</button>}
             </li>
           ))}
         </ul>
-        <p className="text-sm text-stone-500">Em quên PIN hoặc bị khoá: bấm “Đặt PIN mới” rồi in / đọc PIN cho em. PIN chỉ hiện ngay lúc tạo.
+        <p className="text-sm text-stone-500">Em chỉ nhập PIN <b>lần đầu</b> trên mỗi máy; lần sau mở link, bấm tên là vào. Máy khác vẫn phải có PIN.
+          Máy bị mất hoặc bạn khác dùng ké: bấm “Đăng xuất mọi máy”. Em quên PIN hoặc bị khoá: bấm “Đặt PIN mới” rồi in / đọc PIN cho em. PIN chỉ hiện ngay lúc tạo.
           Các em báo "lớp tạm khoá đăng nhập" (có người nhập sai rất nhiều lần): bấm “Đổi mã lớp” rồi phát mã mới — lớp mở khoá ngay.</p>
       </section>
     </div>

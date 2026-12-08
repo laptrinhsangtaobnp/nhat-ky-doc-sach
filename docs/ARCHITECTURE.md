@@ -76,8 +76,8 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | Tệp | Hàm | Việc |
 |---|---|---|
 | `dangNhap.js` | `dangNhap`, `dangXuat`, `layPhien`, `theoDoiDangNhap`, `doiMatKhauCuaToi` | Supabase Auth |
-| | `layTenTheoMaLop(ma)`, `dangNhapPin(ma, hsId, pin)` | HS: Edge Function `dang-nhap-pin` → đặt phiên |
-| `pin.js` | `layMaLop`, `doiMaLop`, `layTinhTrangPin`, `taoPin(lopId, hsId?)` | mã lớp + PIN (rpc, nhân viên / GVCN lớp mình) |
+| | `layTenTheoMaLop(ma)`, `dangNhapPin(ma, hsId, pin)` (→ `{ the }` thẻ máy), `dangNhapThe(hsId, the)` | HS: Edge Function `dang-nhap-pin` → đặt phiên; máy đã nhớ em thì vào bằng thẻ máy, không hỏi PIN |
+| `pin.js` | `layMaLop`, `doiMaLop`, `layTinhTrangPin`, `taoPin(lopId, hsId?)`, `xoaTheMay(lopId, hsId)` | mã lớp + PIN, đăng xuất 1 em khỏi mọi máy (rpc, nhân viên / GVCN lớp mình) |
 | `hoSo.js` | `layHoSo(id)` | hồ sơ 1 người |
 | | `layNguoiDung({lopId, vaiTro, tuKhoa, trang})` | danh sách có lọc, 50 dòng/trang + tổng |
 | | `layTenDangNhapDaCo(ds)` | tên đăng nhập nào đã có (chống trùng khi nhập Excel) |
@@ -113,7 +113,7 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 `useBiaHangLoat(onCapNhat)` — Tìm ảnh bìa hàng loạt (lần lượt sách chưa có bìa, chọn → lưu + cập nhật tại chỗ).
 
 **src/lib/**: `supabase.js` (2 client), `goiLai.js` (`fetchGoiLai()`, `MA_CHUA_NHAN_DIEN`: gọi lại khi Neon chưa nhận thẻ), `conDaLuu.js` (`docConDaLuu`, `ghiConDaLuu`: các bạn đã vào trên máy này:
-chỉ id, tên rút gọn, lớp, mã lớp — không PIN, không dữ liệu đọc sách).
+id, tên rút gọn, lớp, mã lớp, thẻ máy — không PIN, không dữ liệu đọc sách).
 
 **src/domain/dangNhapPin.js**: `MA_LOP_HOP_LE`, `chuanMaLop(s)`, `loiPin(kq, homNay)`, `themCon(ds, con)`, `boCon(ds, id)`, `TOI_DA_CON`.
 
@@ -121,7 +121,7 @@ chỉ id, tên rút gọn, lớp, mã lớp — không PIN, không dữ liệu �
 `nguoiGoi(req, sb)` (chỉ trả về nếu là nhân viên đang hoạt động), `vaiTroCua(id, token)`.
 `dang-nhap-pin` (**--no-verify-jwt**, ai cũng gọi được): `{ma}` → tên rút gọn các em có PIN; `{ma, hs, pin}` → kiểm PIN ở Neon bằng
 vai trò `dang_nhap_pin` (secret `NEON_PIN_URL`, chỉ gọi được `ds_ten_theo_ma`, `kiem_pin`) → đúng thì tạo phiên Supabase (magic link
-tạo + xác nhận ngay ở máy chủ, không gửi email).
+tạo + xác nhận ngay ở máy chủ, không gửi email). Đúng PIN → cấp thêm **thẻ máy** (`{hs, the}` lần sau vào không cần PIN, 08/12/2026).
 `tim-bia-sach` (chỉ nhân viên, `nguoiGoi`): `{ten, tac_gia}` → ≤ 40 ứng viên `{nguon, ten, tac_gia, anh}` từ Google Books (secret
 `GOOGLE_BOOKS_KEY`, không bắt buộc — không có khoá thì hay bị 429) + Open Library; chỉ đọc, không ghi gì. Thủ thư bấm chọn, trang lưu link.
 
@@ -154,7 +154,10 @@ Quyền: `la_hs_lop_toi(hs)`, `xem_duoc_hs(hs)`. Nội bộ: `so_chu(t)`, `tinh_
 `dang_nhap_pin`, ghi `NEON_PIN_URL` vào .env, không in mật khẩu).
 
 Mã lớp + PIN (`sql/2026-11-19_dang_nhap_pin.sql`): `quan_ly_lop(lop)`, `lay_ma_lop`, `doi_ma_lop`, `tinh_trang_pin_lop`,
-`tao_pin(lop, hs?)` (PIN rõ chỉ trả lúc tạo, lưu bcrypt) — nhân viên / GVCN lớp mình. Chỉ vai trò `dang_nhap_pin`: `ds_ten_theo_ma(ma)`
+`tao_pin(lop, hs?)` (PIN rõ chỉ trả lúc tạo, lưu bcrypt) — nhân viên / GVCN lớp mình.
+Thẻ máy (`sql/2026-12-08_nho_may.sql`, thầy chốt: PIN chỉ nhập 1 lần / máy): bảng `the_may` (băm sha256, ≤ 5 máy / em, 180 ngày không dùng → hết);
+vai trò `dang_nhap_pin`: `cap_the_may(ma, hs)` (sau kiem_pin = ok), `kiem_the_may(hs, the)`; nhân viên / GVCN: `xoa_the_may(lop, hs)`;
+**thay** `tinh_trang_pin_lop` (+ `so_may`); trigger `xoa_the_khi_doi_pin` (đặt PIN mới → xoá thẻ cũ). Chỉ vai trò `dang_nhap_pin`: `ds_ten_theo_ma(ma)`
 (tên rút gọn `ten_hien`), `kiem_pin(ma, hs, pin)` (sai 5 liền → khoá 15 phút; 15 / ngày → hết ngày; cả lớp 60 / ngày → khoá lớp).
 
 ## Cơ sở dữ liệu (Neon) — `sql/2026-11-17_khoi_tao.sql`, `sql/2026-11-18_danh_muc_sach.sql`, `sql/2026-11-18_muon_tra.sql`, `sql/2026-11-18_nhat_ky.sql`, `sql/2026-11-19_cay_doc_sach.sql`, `sql/2026-11-19_review.sql`, `sql/2026-11-19_ho_chieu.sql`, `sql/2026-11-19_thu_thach_lop.sql`, `sql/2026-11-19_thong_ke.sql`
@@ -162,7 +165,7 @@ Mã lớp + PIN (`sql/2026-11-19_dang_nhap_pin.sql`): `quan_ly_lop(lop)`, `lay_m
 |---|---|---|
 | `ho_so` | tự mình; nhân viên: tất cả; GVCN: HS lớp mình | chỉ qua hàm `tao_ho_so` / `sua_ho_so` (nhân viên; thủ thư chỉ với HS) / `xoa_ho_so` (quản trị) |
 | `lop` (`ma_lop` 6 ký tự) | mọi người đã đăng nhập — **trừ cột `ma_lop`** (chỉ qua `lay_ma_lop`) | nhân viên (không sửa thẳng `ma_lop`: `doi_ma_lop`) |
-| `pin_hs` (bcrypt, đếm sai, khoá) · `lop_sai_pin` (sai cả lớp / ngày) | **không ai đọc thẳng** | chỉ qua hàm PIN |
+| `pin_hs` (bcrypt, đếm sai, khoá) · `lop_sai_pin` (sai cả lớp / ngày) · `the_may` (thẻ máy, băm) | **không ai đọc thẳng** | chỉ qua hàm PIN / thẻ máy |
 | `cai_dat` (1 dòng: số sách tối đa, số ngày mượn, số ngày giữ sách đã soạn, số chữ để cây lớn (3), số ngày mở thư (90)) | mọi người đã đăng nhập | nhân viên |
 | `chu_de` | mọi người đã đăng nhập | nhân viên |
 | `sach` (`tim` = tên + tác giả + mã bỏ dấu, chỉ mục trigram; `so_trang`, `cau_hoi` theo sách) | nhân viên: tất cả; người khác: sách không ẩn | nhân viên: sửa đúng các cột được cấp; thêm qua `nhap_danh_muc` |

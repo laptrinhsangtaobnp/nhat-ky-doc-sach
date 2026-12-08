@@ -16,7 +16,10 @@ const kiem = async (ma, hs, pin) => (await pinSql('select public.kiem_pin($1, $2
 describe.skipIf(!DU || !lay('NEON_PIN_URL'))('quyền mã lớp + PIN thật', () => {
   let hs1, tt, lop, ma, pin1
   const loi = r => r.error?.message
-  const donPin = () => sqlChu('delete from public.pin_hs where hoc_sinh_id in (select id from public.ho_so where lop_id = $1)', [lop])
+  const donPin = async () => {
+    await sqlChu('delete from public.the_may where hoc_sinh_id in (select id from public.ho_so where lop_id = $1)', [lop])
+    await sqlChu('delete from public.pin_hs where hoc_sinh_id in (select id from public.ho_so where lop_id = $1)', [lop])
+  }
 
   beforeAll(async () => {
     ;[hs1, tt] = await Promise.all([vao('THU_HS1'), vao('THU_THU_THU')])
@@ -75,6 +78,29 @@ describe.skipIf(!DU || !lay('NEON_PIN_URL'))('quyền mã lớp + PIN thật', (
     expect(await kiem(ma, hs1.id, pin1)).toBe('khong_co')
     expect(await kiem(moi, hs1.id, pin1)).toBe('ok')
     ma = moi
+  })
+
+  it('thẻ máy: đúng PIN → có thẻ, bấm tên vào không cần PIN; HS không gọi hàm thẻ; thẻ sai / đăng xuất mọi máy / PIN mới → hết', async () => {
+    const khach = createClient(lay('VITE_SUPABASE_URL'), lay('VITE_SUPABASE_ANON_KEY'), { auth: { persistSession: false } })
+    const goi = async body => (await khach.functions.invoke('dang-nhap-pin', { body })).data
+    const { the } = await goi({ ma, hs: hs1.id, pin: pin1 })
+    expect(the).toMatch(/^[0-9a-f]{64}$/)
+    const [{ n }] = await sqlChu('select count(*)::int n from public.the_may where hoc_sinh_id = $1 and the_hash = $2', [hs1.id, the])
+    expect(n).toBe(0)                                                               // máy chủ chỉ giữ bản băm
+    const vao1 = await goi({ hs: hs1.id, the })
+    const { data } = await khach.auth.setSession(vao1)
+    expect(data.user.id).toBe(hs1.id)
+    expect(await goi({ hs: tt.id, the })).toEqual({ loi: 'the_het' })              // thẻ của em này không vào tài khoản khác
+    expect(await goi({ hs: hs1.id, the: 'f'.repeat(64) })).toEqual({ loi: 'the_het' })
+    expect((await hs1.db.rpc('kiem_the_may', { p_hs: hs1.id, p_the: the })).error).toBeTruthy()
+    expect((await hs1.db.rpc('xoa_the_may', { p_lop_id: lop, p_hs: hs1.id })).error).toBeTruthy()
+    expect((await hs1.db.from('the_may').select('id')).error).toBeTruthy()
+    expect((await tt.db.rpc('tinh_trang_pin_lop', { p_lop_id: lop })).data.find(x => x.id === hs1.id).so_may).toBe(1)
+    expect((await tt.db.rpc('xoa_the_may', { p_lop_id: lop, p_hs: hs1.id })).data).toBe(1)
+    expect(await goi({ hs: hs1.id, the })).toEqual({ loi: 'the_het' })
+    const { the: the2 } = await goi({ ma, hs: hs1.id, pin: pin1 })
+    pin1 = (await tt.db.rpc('tao_pin', { p_lop_id: lop, p_hs: hs1.id })).data[0].pin    // đặt PIN mới → thẻ cũ hết
+    expect(await goi({ hs: hs1.id, the: the2 })).toEqual({ loi: 'the_het' })
   })
 
   it('Edge Function dang-nhap-pin: đúng PIN → phiên của đúng em; sai PIN → không có phiên', async () => {

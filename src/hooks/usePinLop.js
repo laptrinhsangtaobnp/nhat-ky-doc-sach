@@ -2,11 +2,11 @@
 // PIN rõ chỉ có trong bộ nhớ trang (vừa tạo) để in phiếu — máy chủ chỉ giữ bản băm.
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { doiMaLop, layMaLop, layTinhTrangPin, taoPin } from '../data/pin'
+import { doiMaLop, layMaLop, layTinhTrangPin, taoPin, xoaTheMay } from '../data/pin'
 
 export function usePinLop(lopId) {
   const [ma, setMa] = useState(null)
-  const [ds, setDs] = useState(null)               // [{ id, ho_ten, co_pin, bi_khoa }]
+  const [ds, setDs] = useState(null)               // [{ id, ho_ten, co_pin, bi_khoa, so_may }]
   const [pinMoi, setPinMoi] = useState({})         // { [id]: pin } vừa tạo trong lần mở trang này
   const [dangLam, setDangLam] = useState(false)
 
@@ -30,13 +30,17 @@ export function usePinLop(lopId) {
 
   const nhanPin = kq => {
     setPinMoi(p => ({ ...p, ...Object.fromEntries(kq.map(x => [x.id, x.pin])) }))
-    setDs(d => d.map(h => (kq.some(x => x.id === h.id) ? { ...h, co_pin: true, bi_khoa: false } : h)))
+    setDs(d => d.map(h => (kq.some(x => x.id === h.id) ? { ...h, co_pin: true, bi_khoa: false, so_may: 0 } : h)))   // PIN mới → máy chủ xoá thẻ máy cũ
   }
 
   return {
     ma, ds, pinMoi, dangLam,
     taoChoEmChuaCo: () => lam(() => taoPin(lopId), kq => { nhanPin(kq); toast.success(`Đã tạo PIN cho ${kq.length} em — in phiếu ngay nhé`) }),
     datLai: hsId => lam(() => taoPin(lopId, hsId), kq => { nhanPin(kq); toast.success('Đã đặt PIN mới') }),
+    xoaMay: hsId => lam(() => xoaTheMay(lopId, hsId), n => {
+      setDs(d => d.map(h => (h.id === hsId ? { ...h, so_may: 0 } : h)))
+      toast.success(`Đã đăng xuất em khỏi ${n} máy. Lần sau em nhập lại PIN.`)
+    }),
     doiMa: () => lam(() => doiMaLop(lopId), m => { setMa(m); toast.success('Đã đổi mã lớp. Phiếu cũ không dùng được nữa.') }),
   }
 }

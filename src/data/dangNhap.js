@@ -17,13 +17,26 @@ async function goiPin(body) {
 /** Mã lớp → { lop, hoc_sinh: [{ id, ten }] } hoặc { loi: 'ma_sai' }. */
 export const layTenTheoMaLop = ma => goiPin({ ma })
 
-/** Đăng nhập học sinh bằng mã lớp + PIN. Trả null nếu vào được, ngược lại { loi, con?, den? } từ máy chủ. */
-export async function dangNhapPin(ma, hsId, pin) {
-  const kq = await goiPin({ ma, hs: hsId, pin })
-  if (!kq?.access_token) return kq ?? { loi: 'khac' }
+async function datPhien(kq) {
   const { error } = await supabase.auth.setSession({ access_token: kq.access_token, refresh_token: kq.refresh_token })
   if (error) throw error
-  return null
+}
+
+/** Đăng nhập học sinh bằng mã lớp + PIN. Vào được → { the } (thẻ máy để lần sau khỏi nhập PIN; có thể null);
+ *  chưa vào được → { loi, con?, den? } từ máy chủ. */
+export async function dangNhapPin(ma, hsId, pin) {
+  const kq = await goiPin({ ma, hs: hsId, pin })
+  if (!kq?.access_token) return kq?.loi ? kq : { loi: 'khac' }
+  await datPhien(kq)
+  return { the: kq.the ?? null }
+}
+
+/** Máy đã nhớ em: vào bằng thẻ máy, không hỏi PIN. Trả true nếu vào được; false = thẻ hết hiệu lực (nhập lại PIN). */
+export async function dangNhapThe(hsId, the) {
+  const kq = await goiPin({ hs: hsId, the })
+  if (!kq?.access_token) return false
+  await datPhien(kq)
+  return true
 }
 
 /** Đăng xuất. */
