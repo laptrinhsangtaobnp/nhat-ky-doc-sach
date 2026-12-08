@@ -4,7 +4,17 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 
 ---
 
-## 08/12/2026 — Tự tìm ảnh bìa sách trên mạng
+## 08/12/2026 (chiều) — Học sinh vào bằng link lớp, PIN chỉ nhập 1 lần / máy
+
+- Thầy chốt: GIỮ PIN (bỏ PIN thì bạn cùng lớp đọc được nhật ký, thư của nhau), nhưng nhập 1 lần trên mỗi máy. Link lớp `/dang-nhap?lop=MÃ`
+  đã có từ trước; thêm nút "Chép link gửi Zalo" (trang Mã lớp & PIN).
+- `sql/2026-12-08_nho_may.sql` (ĐÃ CHẠY Neon, thầy đồng ý): bảng `the_may` (băm sha256, ≤ 5 máy / em, 180 ngày), `cap_the_may`, `kiem_the_may`
+  (chỉ vai trò dang_nhap_pin), `xoa_the_may` (GVCN / nhân viên), thay `tinh_trang_pin_lop` (+ so_may), trigger đặt PIN mới → xoá thẻ.
+  Edge Function `dang-nhap-pin` đã đưa lên lại (`--no-verify-jwt`): đúng PIN trả thêm `the`; `{hs, the}` → phiên.
+- Kiểm tra: `npm test` 84/84 · `npm run test:quyen` 68/68 (pin.test.js thêm thẻ máy) · thử trình duyệt: link lớp → tên → PIN → vào;
+  xoá phiên → bấm tên vào không PIN; thu hồi thẻ → báo nhập lại PIN.
+
+ sách trên mạng
 
 - Edge Function `tim-bia-sach` (chỉ nhân viên, `nguoiGoi`): tên + tác giả → ảnh từ Google Books + Open Library. Chỉ đọc, không ghi.
   Google Books KHÔNG khoá đang bị 429 → đã đặt secret `GOOGLE_BOOKS_KEY` (khoá của thầy, 08/12). Hỏi Google kiểu thường "tên tác giả" (intitle / inauthor ra ít sách Việt hơn). Thử: Dế Mèn, Hoàng tử bé, Thần đồng đất Việt ra 12 ảnh; Kính vạn hoa, Cho tôi xin một vé… KHÔNG có → dùng Google Hình ảnh + dán link.
