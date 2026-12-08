@@ -14,7 +14,7 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
   (`TimBiaHangLoat.jsx` + `hooks/useBiaHangLoat.js`, chọn → lưu cột anh_bia + cập nhật tại chỗ). `BiaSach`: link hỏng → bìa màu; không gửi Referer.
 - Quy tắc `domain/biaSach.js` (+ test). `data/taiKhoan.js`: `goi` → `goiHamMayChu` (xuất ra, dùng chung).
 - Ảnh vẫn là LINK ngoài (Google / Open Library): link có thể chết → hiện bìa màu. Sau này có Cloudinary thì chép ảnh về.
-- Kiểm tra: `npm test` 81/81 · eslint · build. Chưa chạy thử thật trên Supabase (chờ thầy đồng ý đưa hàm lên).
+- Hàm đã đưa lên Supabase 08/12 (thầy đồng ý). Kiểm tra: `npm test` 81/81 · eslint · build · `tests/that/biaSach.test.js` 4/4 (người lạ, HS, GV bị chặn; thủ thư tìm được; HS không sửa anh_bia).
 
  bảo mật + hiệu năng, tách mã, Hướng dẫn tập 3
 
