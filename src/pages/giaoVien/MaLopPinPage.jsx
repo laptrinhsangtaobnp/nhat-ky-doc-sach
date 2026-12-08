@@ -2,7 +2,8 @@
 // tạo PIN cho em chưa có / đặt lại PIN 1 em, in phiếu cho các em vừa có PIN. Máy chủ kiểm quyền (quan_ly_lop).
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Printer } from 'lucide-react'
+import { ArrowLeft, Copy, Printer } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
 import { usePinLop } from '../../hooks/usePinLop'
 import { laNhanVien } from '../../domain/taiKhoan'
@@ -46,6 +47,10 @@ export default function MaLopPinPage() {
         <div className="min-w-0 flex-1 space-y-2">
           <p>Mã lớp: <b className="font-mono text-3xl tracking-widest">{p.ma}</b></p>
           <p className="break-all text-sm text-stone-500">{linkLop(p.ma)}</p>
+          <button onClick={() => navigator.clipboard.writeText(`Link vào app Nhật ký đọc sách${tenLop ? ` lớp ${tenLop}` : ''}: mở link, bấm tên em rồi nhập PIN.
+${linkLop(p.ma)}`)
+            .then(() => toast.success('Đã chép — dán vào nhóm Zalo lớp'), () => toast.error('Không chép được, hãy bôi đen link ở trên để chép'))}
+            className="mr-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white"><Copy size={14} aria-hidden /> Chép link gửi Zalo</button>
           <button disabled={p.dangLam} onClick={() => confirm('Đổi mã lớp? Mã và QR cũ sẽ không dùng được nữa (PIN của các em giữ nguyên).') && p.doiMa()}
             className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">Đổi mã lớp (khi bị lộ / cả lớp bị khoá)</button>
         </div>
