@@ -17,7 +17,8 @@ const layJson = async (url: string) => {
 const anhGoogle = (u?: string) => (u ? u.replace(/^http:/, 'https:').replace(/&edge=curl/, '') : '')
 
 async function google(ten: string, tacGia: string): Promise<UngVien[]> {
-  const q = encodeURIComponent(`intitle:${ten}` + (tacGia ? ` inauthor:${tacGia}` : ''))
+  // Hỏi thường (không intitle / inauthor): sách tiếng Việt ra nhiều hơn hẳn; trang tự xếp ảnh khớp tên lên đầu (xepAnhBia)
+  const q = encodeURIComponent(tacGia ? `${ten} ${tacGia}` : ten)
   const url = `https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=20&printType=books`
     + '&fields=items(volumeInfo(title,authors,imageLinks))' + (KHOA ? `&key=${KHOA}` : '')
   const d = await layJson(url)

@@ -7,7 +7,7 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 ## 08/12/2026 — Tự tìm ảnh bìa sách trên mạng
 
 - Edge Function `tim-bia-sach` (chỉ nhân viên, `nguoiGoi`): tên + tác giả → ảnh từ Google Books + Open Library. Chỉ đọc, không ghi.
-  Google Books KHÔNG khoá đang bị 429 (hết lượt chung) → cần secret `GOOGLE_BOOKS_KEY` (khoá miễn phí, 1.000 lượt/ngày).
+  Google Books KHÔNG khoá đang bị 429 → đã đặt secret `GOOGLE_BOOKS_KEY` (khoá của thầy, 08/12). Hỏi Google kiểu thường "tên tác giả" (intitle / inauthor ra ít sách Việt hơn). Thử: Dế Mèn, Hoàng tử bé, Thần đồng đất Việt ra 12 ảnh; Kính vạn hoa, Cho tôi xin một vé… KHÔNG có → dùng Google Hình ảnh + dán link.
   Open Library ít sách tiếng Việt (thử: Dế Mèn, Totto-chan có; Hoàng tử bé không).
 - Máy KHÔNG tự gán ảnh: thủ thư bấm chọn (dễ nhầm bìa). Không có ảnh hợp → nút Google Hình ảnh + ô dán link (chỉ https, ≤ 300).
 - Giao diện: ô Sửa sách có mục Ảnh bìa (`components/sach/ChonAnhBia.jsx`); Danh mục sách → "Tìm ảnh bìa" đi lần lượt sách chưa có bìa
