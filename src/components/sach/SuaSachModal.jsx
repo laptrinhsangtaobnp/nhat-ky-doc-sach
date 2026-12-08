@@ -1,9 +1,11 @@
-// Sửa 1 cuốn sách (nhân viên): thông tin, khối, số bản, số trang, chủ đề (≤ 2), câu hỏi trò chuyện theo sách, ẩn / hiện, xoá. Máy chủ kiểm quyền + ràng buộc.
+// Sửa 1 cuốn sách (nhân viên): ảnh bìa (tìm trên mạng / dán link), thông tin, khối, số bản, số trang, chủ đề (≤ 2), câu hỏi trò chuyện theo sách, ẩn / hiện, xoá. Máy chủ kiểm quyền + ràng buộc.
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import HopThoai from '../ui/HopThoai'
 import { suaSach, xoaSach } from '../../data/sach'
 import { TOI_DA_CHU_DE } from '../../domain/danhMuc'
+import BiaSach from './BiaSach'
+import ChonAnhBia from './ChonAnhBia'
 
 const o = 'mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm'
 
@@ -11,7 +13,7 @@ export default function SuaSachModal({ sach, chuDe, onDong }) {
   const [f, setF] = useState({
     ten: sach.ten, tac_gia: sach.tac_gia ?? '', nxb: sach.nxb ?? '', nam: sach.nam ?? '', khoi_tu: sach.khoi_tu, khoi_den: sach.khoi_den,
     so_ban: sach.so_ban, vi_tri: sach.vi_tri ?? '', gioi_thieu: sach.gioi_thieu ?? '', an: sach.an,
-    so_trang: sach.so_trang ?? '', cau_hoi: sach.cau_hoi ?? '',
+    so_trang: sach.so_trang ?? '', cau_hoi: sach.cau_hoi ?? '', anh_bia: sach.anh_bia ?? null,
   })
   const [cd, setCd] = useState(sach.sach_chu_de.map(x => x.chu_de_id))
   const [dangLuu, setDangLuu] = useState(false)
@@ -28,7 +30,7 @@ export default function SuaSachModal({ sach, chuDe, onDong }) {
       const moi = await suaSach(sach.id, {
         ten: f.ten.trim(), tac_gia: rong(f.tac_gia), nxb: rong(f.nxb), nam: f.nam === '' ? null : Number(f.nam),
         khoi_tu, khoi_den, so_ban: Number(f.so_ban), vi_tri: rong(f.vi_tri), gioi_thieu: rong(f.gioi_thieu), an: f.an, chuDeIds: cd,
-        so_trang: f.so_trang === '' ? null : Number(f.so_trang), cau_hoi: rong(f.cau_hoi),
+        so_trang: f.so_trang === '' ? null : Number(f.so_trang), cau_hoi: rong(f.cau_hoi), anh_bia: f.anh_bia,
       })
       toast.success('Đã lưu')
       onDong(moi)
@@ -49,6 +51,13 @@ export default function SuaSachModal({ sach, chuDe, onDong }) {
   return (
     <HopThoai tieuDe={`Sửa sách ${sach.ma_sach}`} onDong={() => onDong(null)}>
       <form onSubmit={luu} className="space-y-3">
+        <fieldset className="flex gap-3 rounded-lg border border-stone-200 p-3">
+          <legend className="px-1 text-sm">Ảnh bìa</legend>
+          <div className="w-20 shrink-0"><BiaSach sach={{ ...sach, ten: f.ten, anh_bia: f.anh_bia }} /></div>
+          <div className="min-w-0 flex-1">
+            <ChonAnhBia sach={{ ten: f.ten, tac_gia: f.tac_gia }} anh={f.anh_bia} onChon={u => setF(x => ({ ...x, anh_bia: u }))} />
+          </div>
+        </fieldset>
         <label className="block text-sm">Tên sách<input required maxLength={200} value={f.ten} onChange={dat('ten')} className={o} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">Tác giả<input maxLength={150} value={f.tac_gia} onChange={dat('tac_gia')} className={o} /></label>

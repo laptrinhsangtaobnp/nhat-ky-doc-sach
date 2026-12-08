@@ -1,7 +1,8 @@
 // Tài khoản đăng nhập: gọi Edge Function ở Supabase (máy chủ kiểm người gọi là nhân viên).
 import { supabase } from '../lib/supabase'
 
-async function goi(ten, body) {
+/** Gọi 1 Edge Function kèm phiên đăng nhập; lỗi máy chủ → Error với câu báo của máy chủ. */
+export async function goiHamMayChu(ten, body) {
   const { data, error } = await supabase.functions.invoke(ten, { body })
   if (error) {
     let thongBao = error.message
@@ -15,7 +16,7 @@ async function goi(ten, body) {
 export async function taoTaiKhoan(ds, moiLan = () => {}) {
   const kq = []
   for (let i = 0; i < ds.length; i += 40) {
-    const { kq: phan } = await goi('tao-tai-khoan', { ds: ds.slice(i, i + 40) })
+    const { kq: phan } = await goiHamMayChu('tao-tai-khoan', { ds: ds.slice(i, i + 40) })
     kq.push(...phan)
     moiLan(kq.length)
   }
@@ -23,7 +24,7 @@ export async function taoTaiKhoan(ds, moiLan = () => {}) {
 }
 
 /** Đặt lại mật khẩu cho 1 tài khoản. */
-export const datLaiMatKhau = (id, mat_khau) => goi('sua-tai-khoan', { id, mat_khau })
+export const datLaiMatKhau = (id, mat_khau) => goiHamMayChu('sua-tai-khoan', { id, mat_khau })
 
 /** Xoá hẳn tài khoản (chỉ quản trị). */
-export const xoaTaiKhoan = id => goi('xoa-tai-khoan', { id })
+export const xoaTaiKhoan = id => goiHamMayChu('xoa-tai-khoan', { id })

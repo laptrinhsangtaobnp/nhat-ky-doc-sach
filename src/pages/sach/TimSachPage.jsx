@@ -1,7 +1,7 @@
-// Tìm sách — mọi vai trò. Nhân viên có thêm: nhập danh mục Excel, quản lý chủ đề, thấy sách đang ẩn.
+// Tìm sách — mọi vai trò. Nhân viên có thêm: nhập danh mục Excel, quản lý chủ đề, tìm ảnh bìa hàng loạt, thấy sách đang ẩn.
 // Nút nhân viên chỉ để hiển thị; quyền ghi thật do máy chủ kiểm (RLS + hàm nhap_danh_muc).
 import { lazy, Suspense, useState } from 'react'
-import { FileUp, Search, Tags } from 'lucide-react'
+import { FileUp, ImagePlus, Search, Tags } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTimSach } from '../../hooks/useTimSach'
 import { laNhanVien } from '../../domain/taiKhoan'
@@ -10,6 +10,7 @@ import TheSach from '../../components/sach/TheSach'
 // Kèm thư viện đọc Excel → chỉ tải khi nhân viên mở
 const NhapSachModal = lazy(() => import('../../components/sach/NhapSachModal'))
 const ChuDeModal = lazy(() => import('../../components/sach/ChuDeModal'))
+const TimBiaHangLoat = lazy(() => import('../../components/sach/TimBiaHangLoat'))
 
 const KHOI = [1, 2, 3, 4, 5]
 
@@ -17,7 +18,7 @@ export default function TimSachPage() {
   const { hoSo } = useAuth()
   const nv = laNhanVien(hoSo?.vai_tro)
   const ts = useTimSach()
-  const [mo, setMo] = useState(null)          // 'nhap' | 'chu_de' | null
+  const [mo, setMo] = useState(null)          // 'nhap' | 'chu_de' | 'bia' | null
 
   return (
     <div className="space-y-4">
@@ -29,6 +30,9 @@ export default function TimSachPage() {
           </button>
           <button onClick={() => setMo('chu_de')} className="flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm hover:bg-stone-50">
             <Tags size={16} aria-hidden /> Chủ đề
+          </button>
+          <button onClick={() => setMo('bia')} className="flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm hover:bg-stone-50">
+            <ImagePlus size={16} aria-hidden /> Tìm ảnh bìa
           </button>
         </>}
       </div>
@@ -76,6 +80,7 @@ export default function TimSachPage() {
       <Suspense fallback={null}>
         {mo === 'nhap' && <NhapSachModal chuDe={ts.chuDe} onDong={daNhap => { setMo(null); if (daNhap) ts.taiLai() }} />}
         {mo === 'chu_de' && <ChuDeModal chuDe={ts.chuDe} onDong={() => { setMo(null); ts.taiLai() }} />}
+        {mo === 'bia' && <TimBiaHangLoat onCapNhat={ts.capNhat} onDong={() => setMo(null)} />}
       </Suspense>
     </div>
   )

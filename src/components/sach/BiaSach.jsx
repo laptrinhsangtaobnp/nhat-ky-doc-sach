@@ -1,4 +1,6 @@
-// Ảnh bìa sách; chưa có ảnh thì vẽ bìa màu (màu theo mã sách) với tên sách.
+// Ảnh bìa sách; chưa có ảnh (hoặc link ảnh hỏng) thì vẽ bìa màu (màu theo mã sách) với tên sách.
+import { useState } from 'react'
+
 const MAU = ['bg-emerald-600', 'bg-sky-600', 'bg-amber-500', 'bg-rose-500', 'bg-violet-600', 'bg-teal-600', 'bg-orange-500', 'bg-indigo-500']
 
 function soMau(ma) {
@@ -8,8 +10,9 @@ function soMau(ma) {
 }
 
 export default function BiaSach({ sach, className = '' }) {
-  if (sach.anh_bia) {
-    return <img src={sach.anh_bia} alt={`Bìa sách ${sach.ten}`} loading="lazy"
+  const [hong, setHong] = useState(null)          // link đã hỏng (đổi link thì thử lại)
+  if (sach.anh_bia && sach.anh_bia !== hong) {
+    return <img src={sach.anh_bia} alt={`Bìa sách ${sach.ten}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setHong(sach.anh_bia)}
       className={`aspect-[3/4] w-full rounded-lg bg-stone-100 object-cover ${className}`} />
   }
   return (

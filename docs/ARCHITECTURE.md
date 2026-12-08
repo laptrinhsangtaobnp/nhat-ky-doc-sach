@@ -7,7 +7,8 @@ Trình duyệt (React, Vercel)
   ├─ Tạo / sửa / xoá TK ─► Supabase Edge Functions: tao-tai-khoan · sua-tai-khoan · xoa-tai-khoan
   │                         (đọc vai trò người gọi ở Neon bằng thẻ của chính họ; Neon kiểm lại lần nữa)
   ├─ AI (giai đoạn 1+) ──► Vercel api/*.js (Gemini) — chỉ nhân viên
-  └─ Ảnh bìa (gđ 1) ─────► Cloudinary
+  ├─ Tìm ảnh bìa ────────► Edge Function tim-bia-sach (chỉ nhân viên) → Google Books + Open Library; lưu LINK ảnh vào sach.anh_bia
+  └─ Ảnh bìa tải lên ────► Cloudinary (chưa làm)
 Máy thầy: scripts/sao-luu-neon.mjs (Neon + auth Supabase → SaoLuu/), scripts/khoi-phuc-neon.mjs
 ```
 
@@ -65,6 +66,8 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | `thuThach.js` | `congNgay(ngay, n)`, `doDai(tu, den)`, `thuThachMau(homNay)`, `kiemThuThach(f, homNay)`, `TT_TOI_DA_NGAY` (62), `TT_LUI_TOI_DA` (31) | ngày; form mặc định 4 tuần / 12 ngày; kiểm trước như máy chủ |
 | | `tinhTrangThuThach(tt, homNay)`, `phanTramEm`, `loiEm`, `loiThuThach(loi)` | sắp / đang / xong + chữ; câu cho em; lỗi máy chủ → câu dễ hiểu |
 | `hoChieu.js` | `mauTem(i)`, `tienDoHoChieu(tem)`, `loiHoChieu(td)` | màu tem; { co, tong, conLai }; câu khích lệ |
+| `biaSach.js` | `BIA_TOI_DA_LINK` (300), `BIA_TOI_DA_UNG_VIEN` (12), `chuanLinkAnh(s)` | link ảnh bìa hợp lệ (chỉ https, ≤ 300 ký tự) hoặc null |
+| | `doKhopTen(tenSach, tenTimDuoc)`, `xepAnhBia(ungVien, sach)`, `linkTimHinh(sach)` | độ khớp tên 0–1; bỏ link hỏng / trùng, xếp khớp tên + tác giả lên đầu; link Google Hình ảnh |
 | `review.js` | `REVIEW_TOI_THIEU`, `REVIEW_TOI_DA`, `LY_DO_KHONG_DUYET`, `TRANG_THAI_REVIEW` | 10–300 ký tự; lý do không duyệt; nhãn trạng thái |
 | | `kiemReview(noiDung)`, `tenNguoiViet({ten, lop})`, `chuDaDoc({da_doc, cung_lop, lop})`, `loiReview(loi)` | kiểm trước khi gửi; "Lan N.T. – lớp 3A" / "Một bạn lớp 3A"; "12 bạn đã đọc · 5 bạn lớp 3A"; lỗi máy chủ |
 
@@ -80,8 +83,10 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `suaHoSo({...})` | rpc `sua_ho_so` |
 | `lop.js` | `layCacLop(namHoc)`, `damBaoCoLop(ten, namHoc)`, `taoLop`, `datThiDiem`, `xoaLop` | bảng `lop` |
 | `taiKhoan.js` | `taoTaiKhoan(ds, moiLan)`, `datLaiMatKhau(id, mk)`, `xoaTaiKhoan(id)` | Edge Functions tài khoản (lô 40 người) |
+| | `goiHamMayChu(ten, body)` | gọi 1 Edge Function kèm phiên; lỗi → Error có câu báo của máy chủ (dùng chung mọi Edge Function) |
 | `sach.js` | `timSach({tuKhoa, chuDeId, khoi, trang})`, `SACH_MOI_TRANG` | tìm không dấu, lọc chủ đề / khối, 30 cuốn/trang + tổng |
 | | `laySach(id)`, `suaSach(id, {...so_trang, cau_hoi, chuDeIds})`, `xoaSach(id)` | chi tiết / sửa (cột được phép + rpc `dat_chu_de_sach`) / xoá |
+| | `timAnhBia({ten, tac_gia})`, `datAnhBia(id, anh_bia)`, `laySachChuaBia(sauId)` | tìm ảnh bìa trên mạng (Edge Function `tim-bia-sach`); đặt / bỏ ảnh bìa; 30 cuốn chưa có bìa sau id |
 | | `nhapDanhMuc(ds, moiLan)` | rpc `nhap_danh_muc` (có số trang, câu hỏi — `sql/2026-11-19_nhap_so_trang.sql`), lô 200 cuốn |
 | `chuDe.js` | `layChuDe`, `themChuDe`, `suaChuDe`, `xoaChuDe` | bảng `chu_de` |
 | `muonTra.js` | `datTruoc(sachId, nguon)`, `huyDatTruoc(id)`, `layMuonCuaToi()`, `layTinhTrangSach(sachId)` | HS (rpc; ném lỗi khi máy chủ từ chối) |
@@ -103,7 +108,8 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 `useTuSach()` — trang chủ HS (lượt mượn + tổng quan thói quen) · `useMuonTra()` — trang Mượn – trả ·
 `useGhiNhatKy({id, sachId})` — ghi / sửa nhật ký · `useDsNhatKy({hsId, sachId})` — danh sách nhật ký (lọc, xoá / bật tắt "Cho cô xem" tại chỗ) ·
 `usePinLop(lopId)` — trang Mã lớp & PIN · `useReviewSach(sachId)` — mục "Các bạn nói gì" · `useReviewChoDuyet()` — thẻ Review chờ duyệt ·
-`useThongKe()` — trang Thống kê (bộ lọc, bấm Xem mới tính lại; lưu số Trước / Sau tại chỗ).
+`useThongKe()` — trang Thống kê (bộ lọc, bấm Xem mới tính lại; lưu số Trước / Sau tại chỗ) ·
+`useBiaHangLoat(onCapNhat)` — Tìm ảnh bìa hàng loạt (lần lượt sách chưa có bìa, chọn → lưu + cập nhật tại chỗ).
 
 **src/lib/**: `supabase.js` (2 client), `goiLai.js` (`fetchGoiLai()`, `MA_CHUA_NHAN_DIEN`: gọi lại khi Neon chưa nhận thẻ), `conDaLuu.js` (`docConDaLuu`, `ghiConDaLuu`: các bạn đã vào trên máy này:
 chỉ id, tên rút gọn, lớp, mã lớp — không PIN, không dữ liệu đọc sách).
@@ -115,6 +121,8 @@ chỉ id, tên rút gọn, lớp, mã lớp — không PIN, không dữ liệu �
 `dang-nhap-pin` (**--no-verify-jwt**, ai cũng gọi được): `{ma}` → tên rút gọn các em có PIN; `{ma, hs, pin}` → kiểm PIN ở Neon bằng
 vai trò `dang_nhap_pin` (secret `NEON_PIN_URL`, chỉ gọi được `ds_ten_theo_ma`, `kiem_pin`) → đúng thì tạo phiên Supabase (magic link
 tạo + xác nhận ngay ở máy chủ, không gửi email).
+`tim-bia-sach` (chỉ nhân viên, `nguoiGoi`): `{ten, tac_gia}` → ≤ 40 ứng viên `{nguon, ten, tac_gia, anh}` từ Google Books (secret
+`GOOGLE_BOOKS_KEY`, không bắt buộc — không có khoá thì hay bị 429) + Open Library; chỉ đọc, không ghi gì. Thủ thư bấm chọn, trang lưu link.
 
 **Hàm Neon (SQL)**: `vai_tro_cua_toi()`, `lop_cua_toi()`, `la_nhan_vien()`, `tao_ho_so`, `sua_ho_so`, `xoa_ho_so`,
 `bo_dau(t)` (bỏ dấu, dùng cho cột `sach.tim`), `nhap_danh_muc(p_ds)`, `dat_chu_de_sach(p_sach_id, p_chu_de_ids)`,
