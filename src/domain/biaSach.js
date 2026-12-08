@@ -13,6 +13,20 @@ export function chuanLinkAnh(s) {
   return u
 }
 
+/** Chữ thầy cô dán vào ô link → { url } hoặc { loi } (câu dễ hiểu). Nhận cả link trang Google Hình ảnh (lấy imgurl trong đó),
+ *  đổi http → https; ảnh "data:" (ảnh nhỏ của Google, không phải link) thì báo cách chép đúng. Trang vẫn cần thử tải ảnh. */
+export function docLinkDan(s) {
+  let u = String(s ?? '').trim()
+  if (!u) return { loi: 'Chưa dán link' }
+  if (/^data:/i.test(u)) return { loi: 'Đây là ảnh thu nhỏ, chưa phải link. Bấm vào ảnh cho ảnh hiện to bên phải, rồi chuột phải vào ảnh TO → "Sao chép địa chỉ hình ảnh".' }
+  const m = u.match(/[?&]imgurl=([^&]+)/)
+  if (m) { try { u = decodeURIComponent(m[1]) } catch { /* giữ nguyên */ } }
+  u = u.replace(/^http:\/\//i, 'https://')
+  if (u.length > BIA_TOI_DA_LINK) return { loi: 'Link quá dài (quá 300 ký tự). Thử chọn ảnh khác.' }
+  const url = chuanLinkAnh(u)
+  return url ? { url } : { loi: 'Đây không phải link ảnh. Chuột phải vào ảnh → "Sao chép địa chỉ hình ảnh" (không phải "Sao chép đường liên kết").' }
+}
+
 const tuCua = s => boDau(s).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
 
 /** Độ khớp 0–1 giữa tên sách thư viện và tên tìm được (tỉ lệ chữ của tên thư viện có trong tên tìm được, trừ khi tên tìm được dài hơn nhiều). */

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ExternalLink, ImageOff, Search } from 'lucide-react'
 import { timAnhBia } from '../../data/sach'
-import { chuanLinkAnh, linkTimHinh, xepAnhBia } from '../../domain/biaSach'
+import { docLinkDan, linkTimHinh, xepAnhBia } from '../../domain/biaSach'
 
 export default function ChonAnhBia({ sach, anh, onChon, tuTim = false }) {
   const [kq, setKq] = useState(null)            // null = chưa tìm
@@ -12,6 +12,7 @@ export default function ChonAnhBia({ sach, anh, onChon, tuTim = false }) {
   const [loi, setLoi] = useState('')
   const [hong, setHong] = useState(() => new Set())   // ảnh không tải được thì ẩn
   const [dan, setDan] = useState('')
+  const [dangThu, setDangThu] = useState(false)
 
   const chay = useCallback(() => timAnhBia({ ten: sach.ten, tac_gia: sach.tac_gia }).then(d => {
     setKq(xepAnhBia(d.ung_vien, sach))
@@ -30,10 +31,19 @@ export default function ChonAnhBia({ sach, anh, onChon, tuTim = false }) {
 
   useEffect(() => { if (tuTim) chay() }, [tuTim, chay])   // Tìm hàng loạt: tự tìm khi mở cuốn mới (khung được dựng lại theo key)
 
+  // Thử tải ảnh trước khi nhận: link trang web (không phải ảnh) hoặc trang chặn lấy ảnh → báo ngay, không để bìa trống.
   function dungLink() {
-    const u = chuanLinkAnh(dan)
-    if (!u) return setLoi('Link ảnh phải bắt đầu bằng https:// và không quá 300 ký tự')
-    setLoi(''); setDan(''); onChon(u)
+    const { url, loi: sai } = docLinkDan(dan)
+    if (sai) return setLoi(sai)
+    setDangThu(true); setLoi('')
+    const anhThu = new Image()
+    anhThu.referrerPolicy = 'no-referrer'
+    anhThu.onload = () => { setDangThu(false); setDan(''); onChon(url) }
+    anhThu.onerror = () => {
+      setDangThu(false)
+      setLoi('Không mở được ảnh từ link này (không phải link ảnh, hoặc trang đó chặn). Thử ảnh khác, chuột phải vào ảnh TO → "Sao chép địa chỉ hình ảnh".')
+    }
+    anhThu.src = url
   }
 
   const hien = (kq ?? []).filter(u => !hong.has(u.anh))
@@ -79,7 +89,7 @@ export default function ChonAnhBia({ sach, anh, onChon, tuTim = false }) {
         <input value={dan} onChange={e => setDan(e.target.value)} placeholder="…hoặc dán link ảnh (https://…)" aria-label="Link ảnh bìa"
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); dungLink() } }}
           className="min-w-0 flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm" />
-        <button type="button" onClick={dungLink} disabled={!dan.trim()} className={nut}>Dùng link</button>
+        <button type="button" onClick={dungLink} disabled={!dan.trim() || dangThu} className={nut}>{dangThu ? 'Đang thử…' : 'Dùng link'}</button>
       </div>
     </div>
   )

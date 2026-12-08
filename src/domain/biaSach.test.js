@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { chuanLinkAnh, doKhopTen, xepAnhBia, linkTimHinh, BIA_TOI_DA_UNG_VIEN } from './biaSach'
+import { chuanLinkAnh, docLinkDan, doKhopTen, xepAnhBia, linkTimHinh, BIA_TOI_DA_UNG_VIEN } from './biaSach'
 
 describe('chuanLinkAnh', () => {
   it('chỉ nhận https, cắt khoảng trắng đầu cuối', () => {
@@ -10,6 +10,23 @@ describe('chuanLinkAnh', () => {
     expect(chuanLinkAnh('https://a.com/x y.jpg')).toBeNull()
     expect(chuanLinkAnh('')).toBeNull()
     expect(chuanLinkAnh('https://a.com/' + 'x'.repeat(300))).toBeNull()
+  })
+})
+
+describe('docLinkDan', () => {
+  it('link ảnh thường, đổi http sang https', () => {
+    expect(docLinkDan(' https://cdn0.fahasa.com/a.jpg ')).toEqual({ url: 'https://cdn0.fahasa.com/a.jpg' })
+    expect(docLinkDan('http://a.com/b.jpg')).toEqual({ url: 'https://a.com/b.jpg' })
+  })
+  it('link trang Google Hình ảnh → lấy imgurl', () => {
+    const g = 'https://www.google.com/imgres?imgurl=' + encodeURIComponent('https://salt.tikicdn.com/x.jpg') + '&imgrefurl=https%3A%2F%2Ftiki.vn'
+    expect(docLinkDan(g)).toEqual({ url: 'https://salt.tikicdn.com/x.jpg' })
+  })
+  it('ảnh data:, chữ không phải link, link quá dài → báo lỗi dễ hiểu', () => {
+    expect(docLinkDan('data:image/jpeg;base64,AAAA').loi).toMatch(/thu nhỏ/)
+    expect(docLinkDan('Dế Mèn').loi).toMatch(/không phải link ảnh/)
+    expect(docLinkDan('https://a.com/' + 'x'.repeat(300)).loi).toMatch(/quá dài/)
+    expect(docLinkDan('').loi).toBeTruthy()
   })
 })
 

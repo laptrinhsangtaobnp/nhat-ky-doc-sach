@@ -67,6 +67,7 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `tinhTrangThuThach(tt, homNay)`, `phanTramEm`, `loiEm`, `loiThuThach(loi)` | sắp / đang / xong + chữ; câu cho em; lỗi máy chủ → câu dễ hiểu |
 | `hoChieu.js` | `mauTem(i)`, `tienDoHoChieu(tem)`, `loiHoChieu(td)` | màu tem; { co, tong, conLai }; câu khích lệ |
 | `biaSach.js` | `BIA_TOI_DA_LINK` (300), `BIA_TOI_DA_UNG_VIEN` (12), `chuanLinkAnh(s)` | link ảnh bìa hợp lệ (chỉ https, ≤ 300 ký tự) hoặc null |
+| | `docLinkDan(s)` | chữ dán vào ô link → { url } (nhận link trang Google Hình ảnh, http → https) hoặc { loi } dễ hiểu |
 | | `doKhopTen(tenSach, tenTimDuoc)`, `xepAnhBia(ungVien, sach)`, `linkTimHinh(sach)` | độ khớp tên 0–1; bỏ link hỏng / trùng, xếp khớp tên + tác giả lên đầu; link Google Hình ảnh |
 | `review.js` | `REVIEW_TOI_THIEU`, `REVIEW_TOI_DA`, `LY_DO_KHONG_DUYET`, `TRANG_THAI_REVIEW` | 10–300 ký tự; lý do không duyệt; nhãn trạng thái |
 | | `kiemReview(noiDung)`, `tenNguoiViet({ten, lop})`, `chuDaDoc({da_doc, cung_lop, lop})`, `loiReview(loi)` | kiểm trước khi gửi; "Lan N.T. – lớp 3A" / "Một bạn lớp 3A"; "12 bạn đã đọc · 5 bạn lớp 3A"; lỗi máy chủ |

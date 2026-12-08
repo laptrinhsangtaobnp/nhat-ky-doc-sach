@@ -56,6 +56,9 @@ export default function SuaSachModal({ sach, chuDe, onDong }) {
           <div className="w-20 shrink-0"><BiaSach sach={{ ...sach, ten: f.ten, anh_bia: f.anh_bia }} /></div>
           <div className="min-w-0 flex-1">
             <ChonAnhBia sach={{ ten: f.ten, tac_gia: f.tac_gia }} anh={f.anh_bia} onChon={u => setF(x => ({ ...x, anh_bia: u }))} />
+            {f.anh_bia !== (sach.anh_bia ?? null) && (
+              <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-sm text-amber-800">Đã đổi ảnh (xem ô bên trái). Bấm <b>Lưu</b> ở cuối để lưu.</p>
+            )}
           </div>
         </fieldset>
         <label className="block text-sm">Tên sách<input required maxLength={200} value={f.ten} onChange={dat('ten')} className={o} /></label>
