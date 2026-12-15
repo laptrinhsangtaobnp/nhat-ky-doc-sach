@@ -71,6 +71,8 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `doKhopTen(tenSach, tenTimDuoc)`, `xepAnhBia(ungVien, sach)`, `linkTimHinh(sach)` | độ khớp tên 0–1; bỏ link hỏng / trùng, xếp khớp tên + tác giả lên đầu; link Google Hình ảnh |
 | `review.js` | `REVIEW_TOI_THIEU`, `REVIEW_TOI_DA`, `LY_DO_KHONG_DUYET`, `TRANG_THAI_REVIEW` | 10–300 ký tự; lý do không duyệt; nhãn trạng thái |
 | | `kiemReview(noiDung)`, `tenNguoiViet({ten, lop})`, `chuDaDoc({da_doc, cung_lop, lop})`, `loiReview(loi)` | kiểm trước khi gửi; "Lan N.T. – lớp 3A" / "Một bạn lớp 3A"; "12 bạn đã đọc · 5 bạn lớp 3A"; lỗi máy chủ |
+| `apDung.js` | `VIEC_AP_DUNG`, `tenViec(ma)`, `AP_DUNG_TOI_DA_ANH` (6), `AP_DUNG_TOI_DA_CHU` (1500), `baiApDungMoi(homNay)`, `kiemApDung(b, homNay)`, `loiApDung(loi)` | nhật ký áp dụng sáng kiến: việc đã làm, kiểm bài, lỗi → câu dễ hiểu |
+| | `apDungTheoThang(ds)`, `tomTatApDung(ds)`, `nhanLopApDung(lop)`, `soLieuApDung(so)` | gộp tháng, tóm tắt, "Lớp 3A", số đếm cho trang chỉ xem |
 
 **src/data/** (chỉ nơi gọi Supabase / Neon)
 | Tệp | Hàm | Việc |
@@ -106,15 +108,17 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `layReviewChoDuyet()`, `duyetReview(id, suaLuc)`, `khongDuyetReview(id, lyDo)` | nhân viên: hàng chờ (50), duyệt đúng bản đang xem, không duyệt / gỡ |
 | `tepExcel.js` | `docTepExcel(tep)` | đọc .xlsx (≤ 5MB) |
 | `cauHinh.js` | `THIEU_CAU_HINH` | đã đủ biến kết nối chưa |
+| `apDung.js` | `layDsApDung`, `taiAnhApDung(tep)`, `luuApDung(bai)`, `xoaApDung(id)`, `xemApDung(ma)` | nhật ký áp dụng (Edge Function `nhat-ky-ap-dung`); `xemApDung` không cần đăng nhập |
+| | `layLinkApDung()`, `doiLinkApDung()` | link chỉ xem cho hội đồng (rpc, chỉ quản trị) |
 
-**src/hooks/**: `useTaiKhoan()` — trang Tài khoản · `useTimSach()` — trang Tìm sách (lọc, "Xem thêm", cập nhật tại chỗ) ·
+**src/hooks/**: `useApDung(tenToi)` — trang Nhật ký áp dụng · `useTaiKhoan()` — trang Tài khoản · `useTimSach()` — trang Tìm sách (lọc, "Xem thêm", cập nhật tại chỗ) ·
 `useTuSach()` — trang chủ HS (lượt mượn + tổng quan thói quen) · `useMuonTra()` — trang Mượn – trả ·
 `useGhiNhatKy({id, sachId})` — ghi / sửa nhật ký · `useDsNhatKy({hsId, sachId})` — danh sách nhật ký (lọc, xoá / bật tắt "Cho cô xem" tại chỗ) ·
 `usePinLop(lopId)` — trang Mã lớp & PIN · `useReviewSach(sachId)` — mục "Các bạn nói gì" · `useReviewChoDuyet()` — thẻ Review chờ duyệt ·
 `useThongKe()` — trang Thống kê (bộ lọc, bấm Xem mới tính lại; lưu số Trước / Sau tại chỗ) ·
 `useBiaHangLoat(onCapNhat)` — Tìm ảnh bìa hàng loạt (lần lượt sách chưa có bìa, chọn → lưu + cập nhật tại chỗ).
 
-**src/lib/**: `supabase.js` (2 client), `goiLai.js` (`fetchGoiLai()`, `MA_CHUA_NHAN_DIEN`: gọi lại khi Neon chưa nhận thẻ), `conDaLuu.js` (`docConDaLuu`, `ghiConDaLuu`: các bạn đã vào trên máy này:
+**src/lib/**: `thuNhoAnh.js` (`thuNhoAnh(tep)`: ảnh → JPEG ≤ 1200 điểm, bỏ GPS), `supabase.js` (2 client), `goiLai.js` (`fetchGoiLai()`, `MA_CHUA_NHAN_DIEN`: gọi lại khi Neon chưa nhận thẻ), `conDaLuu.js` (`docConDaLuu`, `ghiConDaLuu`: các bạn đã vào trên máy này:
 id, tên rút gọn, lớp, mã lớp, thẻ máy — không PIN, không dữ liệu đọc sách).
 
 **src/domain/dangNhapPin.js**: `MA_LOP_HOP_LE`, `chuanMaLop(s)`, `loiPin(kq, homNay)`, `themCon(ds, con)`, `boCon(ds, id)`, `TOI_DA_CON`.
@@ -126,6 +130,8 @@ vai trò `dang_nhap_pin` (secret `NEON_PIN_URL`, chỉ gọi được `ds_ten_th
 tạo + xác nhận ngay ở máy chủ, không gửi email). Đúng PIN → cấp thêm **thẻ máy** (`{hs, the}` lần sau vào không cần PIN, 08/12/2026).
 `tim-bia-sach` (chỉ nhân viên, `nguoiGoi`): `{ten, tac_gia}` → ≤ 40 ứng viên `{nguon, ten, tac_gia, anh}` từ Google Books (secret
 `GOOGLE_BOOKS_KEY`, không bắt buộc — không có khoá thì hay bị 429) + Open Library; chỉ đọc, không ghi gì. Thủ thư bấm chọn, trang lưu link.
+`nhat-ky-ap-dung` (**--no-verify-jwt**): `{viec:'xem', ma}` ai có link cũng gọi được (Neon `xem_ap_dung`, vai trò `dang_nhap_pin`); `ds`, `tai_anh`,
+`luu`, `xoa` chỉ nhân viên (`nguoiGoi`). Ảnh ở Supabase Storage, kho **riêng tư** `ap-dung`, chỉ xem bằng link tạm 6 giờ.
 
 **Hàm Neon (SQL)**: `vai_tro_cua_toi()`, `lop_cua_toi()`, `la_nhan_vien()`, `tao_ho_so`, `sua_ho_so`, `xoa_ho_so`,
 `bo_dau(t)` (bỏ dấu, dùng cho cột `sach.tim`), `nhap_danh_muc(p_ds)`, `dat_chu_de_sach(p_sach_id, p_chu_de_ids)`,
@@ -142,6 +148,8 @@ Hàm phụ không kiểm quyền (thuần, không đọc dữ liệu): `bo_dau`,
 SQL cũ): `chuoi_cua` (chuỗi tuần), `dat_muc_tieu` (mục tiêu tháng) — thay bằng cây đọc sách 19/11.
 Thống kê (`sql/2026-11-19_thong_ke.sql`): chỉ nhân viên — `thong_ke(tu, den, pham_vi, lop)` (≤ 401 ngày; mượn theo tháng / lớp, top 10, trễ, mất,
 đặt qua app / từ gợi ý; sách nằm im **toàn trường**; số liệu app; không tên HS), `lay_so_lieu_sang_kien`, `luu_so_lieu` ("Sau" chỉ cho 4 chỉ số nhập tay).
+Nhật ký áp dụng (`sql/2026-12-15_nhat_ky_ap_dung.sql`): nhân viên `ds_ap_dung`, `luu_ap_dung`, `xoa_ap_dung` (chỉ bài của mình); quản trị
+`lay_link_ap_dung`, `doi_link_ap_dung`; vai trò `dang_nhap_pin`: `xem_ap_dung(ma)` (bài + số đếm, không tên HS).
 Thử thách lớp (`sql/2026-11-19_thu_thach_lop.sql`, **thay** `cap_nhat_moc` (+ mốc `thu_thach`)): GVCN lớp mình / nhân viên `tao_thu_thach`
 (≤ 62 ngày, 1 thử thách chưa xong / lớp, không chồng thời gian), `ket_thuc_thu_thach` (đến = hôm qua; chưa bắt đầu → xoá), `thu_thach_lop(lop)`
 (số ngày từng em); HS `thu_thach_cua_toi` (em + X/Y bạn đạt, không tên). Nội bộ `ngay_ghi_trong(hs, tu, den)`, `tom_tat_thu_thach(id, tung_em)`; quyền: `quan_ly_lop`.
@@ -180,6 +188,7 @@ vai trò `dang_nhap_pin`: `cap_the_may(ma, hs)` (sau kiem_pin = ok), `kiem_the_m
 | `thu_gui_minh` (thư gửi chính mình, `mo_ngay`, `da_mo_luc`) | **không ai đọc thẳng** — em mở qua `mo_thu` khi đến ngày | chỉ qua `danh_dau_doc_xong` |
 | `review` (bài giới thiệu sách cho bạn: 1 / em / cuốn, `an_ten`, `trang_thai` cho_duyet → da_duyet / khong_duyet + `ly_do`) | **không ai đọc thẳng** — qua `review_cua_sach` (bài đã duyệt) / `review_cho_duyet` (nhân viên) | chỉ qua hàm review |
 | `so_lieu_sang_kien` (8 chỉ số: số Trước + nguồn, số Sau nhập tay + nguồn) | **không ai đọc thẳng** — nhân viên qua `lay_so_lieu_sang_kien` | nhân viên qua `luu_so_lieu` |
+| `ap_dung` (nhật ký áp dụng sáng kiến) · `link_ap_dung` (1 dòng, mã link hội đồng) | **không ai đọc thẳng** — nhân viên qua `ds_ap_dung`; hội đồng qua link | nhân viên, bài của mình, qua hàm; link: quản trị |
 | `thu_thach_lop` (tên, từ – đến ngày, số ngày cần ghi; lớp) | **không ai đọc thẳng** — qua `thu_thach_cua_toi` / `thu_thach_lop` | chỉ qua `tao_thu_thach` / `ket_thuc_thu_thach` |
 | `tuy_chon_hs` (mục tiêu tháng — **bỏ từ 19/11**, giữ bảng) | em | không còn hàm ghi |
 
@@ -200,6 +209,7 @@ Hàm hỏi quyền: `toi()` (id người gọi từ thẻ đăng nhập), `vai_t
   mốc 5 tem / đầy; GVCN / nhân viên chỉ con số so_tem),
   `thongKe.test.js` thống kê (chỉ nhân viên — người lạ, HS, GVCN bị chặn; không đọc / ghi thẳng bảng; kiểm ngày / phạm vi / số;
   chỉ số tự đo không nhập tay; con số đúng trên dữ liệu dựng năm 2020; không tên HS; giữ lại số thủ thư đã nhập),
+  `apDung.test.js` nhật ký áp dụng (người lạ, HS, GVCN bị chặn; chỉ quản trị có link; ảnh người khác, tệp không phải ảnh bị chặn; link sai không ra gì),
   `thuThach.test.js` thử thách lớp (không ai đọc / ghi thẳng bảng; HS không đặt / kết thúc; GVCN chỉ lớp mình; máy chủ kiểm ngày;
   máy chủ đếm ngày cây lớn trong khoảng; HS chỉ con số; đạt → mốc; kết thúc sớm),
   `pin.test.js` mã lớp + PIN (HS không xem mã / tạo PIN / gọi kiem_pin; vai trò PIN chỉ gọi 2 hàm; khoá khi sai; đổi mã; Edge Function)

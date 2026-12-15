@@ -21,3 +21,4 @@
 | `2026-11-19_thu_thach_lop.sql` | thử thách lớp theo số ngày ghi (bảng `thu_thach_lop`, chỉ qua hàm), mốc `thu_thach`. **Thay `cap_nhat_moc` của tệp ho_chieu** → chạy lại tệp đó thì chạy lại tệp này | 19/11 trên Neon (chạy 2 lần) |
 | `2026-11-19_thong_ke.sql` | thống kê sáng kiến (chỉ nhân viên): `thong_ke`, bảng `so_lieu_sang_kien` (số Trước / Sau nhập tay, chỉ qua hàm), chỉ mục `luot_muon(ngay_muon)` | 19/11 trên Neon (chạy 2 lần) |
 | `2026-11-19_review.sql` | review của bạn bè (`review`, không cấp quyền bảng), hàm viết / xoá / xem theo sách / hàng chờ / duyệt | 19/11 trên Neon (chạy 3 lần) |
+| `2026-12-15_nhat_ky_ap_dung.sql` | nhật ký áp dụng sáng kiến: `ap_dung`, `link_ap_dung` (không cấp quyền bảng), hàm ghi / sửa / xoá / link / xem | **CHƯA chạy** (chờ thầy đồng ý) |

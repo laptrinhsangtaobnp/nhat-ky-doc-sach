@@ -19,6 +19,8 @@ const HoChieuPage = lazy(() => import('./pages/hocSinh/HoChieuPage'))
 const TaiKhoanPage = lazy(() => import('./pages/quanTri/TaiKhoanPage'))
 const MuonTraPage = lazy(() => import('./pages/thuThu/MuonTraPage'))
 const ThongKePage = lazy(() => import('./pages/thuThu/ThongKePage'))
+const ApDungPage = lazy(() => import('./pages/thuThu/ApDungPage'))
+const XemApDungPage = lazy(() => import('./pages/XemApDungPage'))
 const LopCuaToiPage = lazy(() => import('./pages/giaoVien/LopCuaToiPage'))
 const MaLopPinPage = lazy(() => import('./pages/giaoVien/MaLopPinPage'))
 
@@ -48,6 +50,8 @@ export default function App() {
         <Toaster position="top-center" />
         <Routes>
           <Route path="/dang-nhap" element={<DangNhap />} />
+          {/* Hội đồng chấm sáng kiến: chỉ xem, không đăng nhập (máy chủ kiểm mã link) */}
+          <Route path="/ap-dung/:ma" element={<Trang><XemApDungPage /></Trang>} />
           <Route element={<ChoVaiTro><KhungTrang /></ChoVaiTro>}>
             <Route path="/hoc-sinh" element={<Trang vaiTro={HS}><TuSachPage /></Trang>} />
             <Route path="/nhat-ky" element={<Trang vaiTro={HS}><NhatKyCuaEmPage /></Trang>} />
@@ -61,6 +65,7 @@ export default function App() {
             <Route path="/thu-vien" element={<Trang vaiTro={NHAN_VIEN}><MuonTraPage /></Trang>} />
             <Route path="/thu-vien/lop" element={<Trang vaiTro={NHAN_VIEN}><LopCuaToiPage /></Trang>} />
             <Route path="/thu-vien/thong-ke" element={<Trang vaiTro={NHAN_VIEN}><ThongKePage /></Trang>} />
+            <Route path="/thu-vien/ap-dung" element={<Trang vaiTro={NHAN_VIEN}><ApDungPage /></Trang>} />
             <Route path="/thu-vien/tai-khoan" element={<Trang vaiTro={NHAN_VIEN}><TaiKhoanPage /></Trang>} />
             <Route path="/sach" element={<Trang><TimSachPage /></Trang>} />
             <Route path="/sach/:id" element={<Trang><ChiTietSachPage /></Trang>} />

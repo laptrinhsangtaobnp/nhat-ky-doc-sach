@@ -4,6 +4,17 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 
 ---
 
+## 15/12/2026 — Nhật ký áp dụng sáng kiến (nhánh `nhat-ky-ap-dung`, CHƯA đưa lên bản thật)
+
+- Theo skill của thầy, mẫu bên Lớp học số. Thủ thư / quản trị: menu "Nhật ký áp dụng" (`/thu-vien/ap-dung`) ghi ngày, lớp, việc, ghi chép, ≤ 6 ảnh;
+  đọc chung, chỉ sửa / xoá bài của mình. Quản trị tạo link chỉ xem cho hội đồng (`/ap-dung/<mã>`), đổi link → link cũ hết dùng.
+- Khác bản mẫu: KHÔNG dùng Cloudinary (app này chưa có tài khoản) → ảnh ở Supabase Storage, kho RIÊNG TƯ `ap-dung`, link tạm 6 giờ.
+- Để chạy thật, theo thứ tự, CẦN THẦY ĐỒNG Ý: (1) tạo kho `ap-dung` (private) ở Supabase; (2) `sql/2026-12-15_nhat_ky_ap_dung.sql` trên Neon
+  + Refresh schema cache; (3) đưa Edge Function `nhat-ky-ap-dung` với `--no-verify-jwt`; (4) `npx vitest run --dir tests/that apDung`; (5) gộp nhánh vào main.
+- Đã thử: `npm test` 90/90, eslint, build; toàn bộ sql/ trên Postgres giả trong máy (PGlite) + 33 mục quyền / quy tắc; giao diện với máy chủ giả.
+  CHƯA thử: Edge Function + kho ảnh thật (mới kiểm kiểu bằng `deno check`).
+- Còn dở: `npm run sao-luu` mới sao lưu bài viết, CHƯA sao lưu tệp ảnh trong kho `ap-dung`. Hướng dẫn thủ thư có ảnh: làm sau khi chạy thật.
+
 ## 15/12/2026 — Tệp xuất ra mở được bằng Excel 2003, có PIN 4 số (ĐÃ lên bản thật 17/12, 113e2be)
 
 - Thầy báo: tệp xuất ra là CSV và có 6 số trong khi PIN 4 số. Nguyên nhân: tệp cũ ghi MẬT KHẨU 6 số (đăng nhập kiểu thầy cô), không phải PIN.
