@@ -31,6 +31,13 @@ export async function layTenDangNhapDaCo(ds) {
   return ketQua
 }
 
+/** Tên đăng nhập của học sinh 1 lớp → { [id]: ten_dang_nhap } (ghi vào tệp Excel PIN). */
+export async function layTenDangNhapLop(lopId) {
+  const { data, error } = await supabase.from('ho_so').select('id, ten_dang_nhap').eq('lop_id', lopId).eq('vai_tro', 'hoc_sinh').limit(200)
+  if (error) throw error
+  return Object.fromEntries(data.map(h => [h.id, h.ten_dang_nhap]))
+}
+
 /** Sửa họ tên / lớp / khoá-mở (máy chủ kiểm quyền). */
 export function suaHoSo({ id, ho_ten, lop_id, hoat_dong }) {
   return supabase.rpc('sua_ho_so', { p_id: id, p_ho_ten: ho_ten, p_lop_id: lop_id ?? null, p_hoat_dong: hoat_dong })

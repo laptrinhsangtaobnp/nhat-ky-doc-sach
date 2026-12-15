@@ -2,7 +2,7 @@
 // tạo PIN cho em chưa có / đặt lại PIN 1 em, in phiếu cho các em vừa có PIN. Máy chủ kiểm quyền (quan_ly_lop).
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Copy, Printer } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Printer } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
 import { usePinLop } from '../../hooks/usePinLop'
@@ -61,6 +61,7 @@ ${linkLop(p.ma)}`)
           <p className="mr-auto">{p.ds.length} học sinh · {chuaCo > 0 ? <b className="text-rose-700">{chuaCo} em chưa có PIN</b> : 'em nào cũng có PIN'}</p>
           {chuaCo > 0 && <button disabled={p.dangLam} onClick={p.taoChoEmChuaCo} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-50">Tạo PIN cho {chuaCo} em</button>}
           {coPinMoi.length > 0 && <button onClick={() => setInPhieu(true)} className="flex items-center gap-2 rounded-lg border border-emerald-600 px-4 py-2 font-semibold text-emerald-700"><Printer size={18} aria-hidden /> In phiếu ({coPinMoi.length})</button>}
+          {coPinMoi.length > 0 && <button disabled={p.dangLam} onClick={() => p.taiExcel(tenLop)} className="flex items-center gap-2 rounded-lg border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 disabled:opacity-50"><Download size={18} aria-hidden /> Tải Excel</button>}
         </div>
         <ul className="divide-y divide-stone-100 rounded-xl bg-white shadow-sm">
           {p.ds.map(h => (

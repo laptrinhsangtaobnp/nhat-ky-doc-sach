@@ -13,13 +13,3 @@ export async function taiVeExcel(cacTrang, tenTep) {
   const { default: ghi } = await import('write-excel-file/browser')
   await ghi(cacTrang).toFile(tenTep)
 }
-
-/** Cho người dùng tải về một tệp chữ (CSV…). */
-export function taiVeTep(noiDung, tenTep, kieu = 'text/csv;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob([noiDung], { type: kieu }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = tenTep
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}

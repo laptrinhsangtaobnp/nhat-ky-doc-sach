@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { chuanHoaLop, csvTaiKhoan, docBangHocSinh, ganTenDangNhap } from './nhapHocSinh.js'
+import { chuanHoaLop, docBangHocSinh, ganTenDangNhap, trangPin, trangTaiKhoan } from './nhapHocSinh.js'
 
 describe('nhapHocSinh', () => {
   it('chuẩn hoá lớp', () => {
@@ -46,9 +46,13 @@ describe('nhapHocSinh', () => {
     expect(loi).toEqual([{ dong: 4, ly_do: 'Tên đăng nhập "be01" bị trùng' }])
   })
 
-  it('CSV có BOM và thoát dấu ngoặc kép', () => {
-    const s = csvTaiKhoan([{ lop: '4A', ho_ten: 'An "Bé"', ten_dang_nhap: 'annv', mat_khau: '123456' }])
-    expect(s.startsWith('﻿"Lớp"')).toBe(true)
-    expect(s).toContain('"An ""Bé"""')
+  it('tệp Excel: PIN 4 số ở trang đầu, giữ số 0 đầu, mật khẩu 6 số ở trang dự phòng', () => {
+    const an = { lop: '4A', ho_ten: 'An', ten_dang_nhap: 'annv' }
+    const [pin, mk] = trangTaiKhoan([{ ...an, pin: '0042' }], [{ ...an, mat_khau: '012345' }])
+    expect(pin.data[0].map(o => o.value)).toEqual(['Lớp', 'Họ và tên', 'Tên đăng nhập', 'Mã PIN (4 số)'])
+    expect(pin.data[1]).toEqual(['4A', 'An', 'annv', '0042'])
+    expect(mk.data[1]).toEqual(['4A', 'An', 'annv', '012345'])
+    expect(trangPin([{ lop: '4A', ho_ten: 'Bé', pin: '1234' }]).data[1]).toEqual(['4A', 'Bé', '', '1234'])
+    expect(trangTaiKhoan([], [an])).toHaveLength(1)                     // chưa tạo được PIN: vẫn tải được mật khẩu
   })
 })

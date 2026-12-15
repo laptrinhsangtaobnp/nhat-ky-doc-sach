@@ -4,6 +4,12 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 
 ---
 
+## 15/12/2026 — Tệp tài khoản xuất ra là Excel thật, có PIN 4 số (nhánh `xuat-excel-pin`)
+
+- Thầy báo: tệp xuất ra là CSV và có 6 số trong khi PIN 4 số. Nguyên nhân: tệp cũ ghi MẬT KHẨU 6 số (đăng nhập kiểu thầy cô), không phải PIN.
+- Nay nhập học sinh xong app tạo luôn PIN cho em chưa có; tệp .xlsx trang 1 mã PIN, trang 2 mật khẩu dự phòng. Trang Mã lớp & PIN có nút "Tải Excel".
+- Thử với máy chủ giả: tải 2 tệp, đọc lại đúng, giữ số 0 đầu. Không đổi SQL / Edge Function.
+
 ## 08/12/2026 (chiều) — Học sinh vào bằng link lớp, PIN chỉ nhập 1 lần / máy
 
 - Thầy chốt: GIỮ PIN (bỏ PIN thì bạn cùng lớp đọc được nhật ký, thư của nhau), nhưng nhập 1 lần trên mỗi máy. Link lớp `/dang-nhap?lop=MÃ`

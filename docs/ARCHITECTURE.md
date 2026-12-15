@@ -36,7 +36,7 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | `nhapHocSinh.js` | `chuanHoaLop(s)`, `khoiCuaLop(lop)` | "3 a" → "3A"; khối của lớp |
 | | `docBangHocSinh(dongs)` | dòng Excel → danh sách học sinh + lỗi từng dòng |
 | | `ganTenDangNhap(hocSinh, daCo, rand)` | gán tên đăng nhập + mật khẩu, chống trùng |
-| | `csvTaiKhoan(ds)` | CSV tài khoản để in phát cho HS (có BOM cho Excel) |
+| | `trangPin(ds)`, `trangTaiKhoan(dsPin, dsTaiKhoan)` | trang Excel: PIN 4 số để phát; kèm trang mật khẩu 6 số dự phòng (ô chữ, giữ số 0 đầu) |
 | `namHoc.js` | `namHocHienTai(ngay)` | "2026-2027" (đổi năm học từ tháng 8) |
 | `danhMuc.js` | `MA_SACH_HOP_LE`, `TOI_DA_CHU_DE`, `chuanHoaMaSach(s)` | " tn 001 " → "TN001" |
 | | `tachNxbNam(s)` | "Kim Đồng, 2020" → { nxb, nam } |
@@ -79,6 +79,8 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `layTenTheoMaLop(ma)`, `dangNhapPin(ma, hsId, pin)` (→ `{ the }` thẻ máy), `dangNhapThe(hsId, the)` | HS: Edge Function `dang-nhap-pin` → đặt phiên; máy đã nhớ em thì vào bằng thẻ máy, không hỏi PIN |
 | `pin.js` | `layMaLop`, `doiMaLop`, `layTinhTrangPin`, `taoPin(lopId, hsId?)`, `xoaTheMay(lopId, hsId)` | mã lớp + PIN, đăng xuất 1 em khỏi mọi máy (rpc, nhân viên / GVCN lớp mình) |
 | `hoSo.js` | `layHoSo(id)` | hồ sơ 1 người |
+| | `layTenDangNhapLop(lopId)` | { id: tên đăng nhập } của HS 1 lớp (tệp Excel PIN) |
+| `pin.js` | `taoPinCacLop(cacLop)` | tạo PIN cho em chưa có ở nhiều lớp (sau khi nhập học sinh) |
 | | `layNguoiDung({lopId, vaiTro, tuKhoa, trang})` | danh sách có lọc, 50 dòng/trang + tổng |
 | | `layTenDangNhapDaCo(ds)` | tên đăng nhập nào đã có (chống trùng khi nhập Excel) |
 | | `suaHoSo({...})` | rpc `sua_ho_so` |
@@ -102,7 +104,7 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | `thuThach.js` | `layThuThachCuaToi()`, `layThuThachLop(lopId)`, `taoThuThach(lopId, f)`, `ketThucThuThach(id)` | thử thách lớp (rpc, ném lỗi) |
 | `review.js` | `vietReview(sachId, noiDung, anTen)`, `xoaReview(sachId)`, `layReviewSach(sachId)` | HS viết / sửa (→ chờ duyệt lại) / xoá; trang sách (rpc) |
 | | `layReviewChoDuyet()`, `duyetReview(id, suaLuc)`, `khongDuyetReview(id, lyDo)` | nhân viên: hàng chờ (50), duyệt đúng bản đang xem, không duyệt / gỡ |
-| `tepExcel.js` | `docTepExcel(tep)`, `taiVeTep(noiDung, tenTep)` | đọc .xlsx (≤ 5MB), tải tệp về máy |
+| `tepExcel.js` | `docTepExcel(tep)` | đọc .xlsx (≤ 5MB) |
 | `cauHinh.js` | `THIEU_CAU_HINH` | đã đủ biến kết nối chưa |
 
 **src/hooks/**: `useTaiKhoan()` — trang Tài khoản · `useTimSach()` — trang Tìm sách (lọc, "Xem thêm", cập nhật tại chỗ) ·

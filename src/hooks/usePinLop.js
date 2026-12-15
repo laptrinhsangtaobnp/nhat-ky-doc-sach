@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { doiMaLop, layMaLop, layTinhTrangPin, taoPin, xoaTheMay } from '../data/pin'
+import { layTenDangNhapLop } from '../data/hoSo'
+import { taiVeExcel } from '../data/tepExcel'
+import { trangPin } from '../domain/nhapHocSinh'
 
 export function usePinLop(lopId) {
   const [ma, setMa] = useState(null)
@@ -41,6 +44,12 @@ export function usePinLop(lopId) {
       setDs(d => d.map(h => (h.id === hsId ? { ...h, so_may: 0 } : h)))
       toast.success(`Đã đăng xuất em khỏi ${n} máy. Lần sau em nhập lại PIN.`)
     }),
+    /** Tải Excel các em vừa có PIN trong lần mở trang này. */
+    taiExcel: tenLop => lam(async () => {
+      const ten = await layTenDangNhapLop(lopId)
+      const dong = ds.filter(h => pinMoi[h.id]).map(h => ({ lop: tenLop, ho_ten: h.ho_ten, ten_dang_nhap: ten[h.id], pin: pinMoi[h.id] }))
+      await taiVeExcel([trangPin(dong)], `ma-pin${tenLop ? `-${tenLop}` : ''}.xlsx`)
+    }, () => toast.success('Đã tải tệp Excel. Cất ở nơi riêng tư nhé.')),
     doiMa: () => lam(() => doiMaLop(lopId), m => { setMa(m); toast.success('Đã đổi mã lớp. Phiếu cũ không dùng được nữa.') }),
   }
 }

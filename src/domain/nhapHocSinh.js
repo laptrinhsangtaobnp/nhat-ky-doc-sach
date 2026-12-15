@@ -75,9 +75,14 @@ export function ganTenDangNhap(hocSinh, daCo = new Set(), rand = Math.random) {
   return { hocSinh: ketQua, loi }
 }
 
-/** Tệp CSV (mở bằng Excel, có BOM để hiện đúng tiếng Việt) danh sách tài khoản để in phát cho học sinh. */
-export function csvTaiKhoan(ds) {
-  const o = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const dong = [['Lớp', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu'], ...ds.map(h => [h.lop, h.ho_ten, h.ten_dang_nhap, h.mat_khau])]
-  return '﻿' + dong.map(d => d.map(o).join(',')).join('\r\n')
-}
+const dongDau = (...cot) => cot.map(value => ({ value, fontWeight: 'bold' }))
+const COT_RONG = [{ width: 8 }, { width: 30 }, { width: 18 }, { width: 16 }]
+const trangExcel = (sheet, cotCuoi, ds, ma) => ({ sheet, columns: COT_RONG, data: [dongDau('Lớp', 'Họ và tên', 'Tên đăng nhập', cotCuoi),
+  ...ds.map(h => [h.lop, h.ho_ten, h.ten_dang_nhap ?? '', h[ma] ?? ''].map(String))] })      // ô chữ → Excel không cắt số 0 đầu ("0042")
+
+/** Trang Excel mã PIN 4 số (các em vào app bằng link lớp + PIN này). ds: [{ lop, ho_ten, ten_dang_nhap, pin }]. */
+export const trangPin = ds => trangExcel('Mã PIN học sinh', 'Mã PIN (4 số)', ds, 'pin')
+
+/** Tệp sau khi nhập học sinh: trang 1 mã PIN để phát, trang 2 mật khẩu 6 số dự phòng (mục "Thầy cô" ở trang đăng nhập). */
+export const trangTaiKhoan = (dsPin, dsTaiKhoan) =>
+  [...(dsPin.length ? [trangPin(dsPin)] : []), trangExcel('Mật khẩu dự phòng', 'Mật khẩu (6 số)', dsTaiKhoan, 'mat_khau')]
