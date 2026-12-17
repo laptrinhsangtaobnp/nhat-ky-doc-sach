@@ -48,7 +48,7 @@ export function usePinLop(lopId) {
     taiExcel: tenLop => lam(async () => {
       const ten = await layTenDangNhapLop(lopId)
       const dong = ds.filter(h => pinMoi[h.id]).map(h => ({ lop: tenLop, ho_ten: h.ho_ten, ten_dang_nhap: ten[h.id], pin: pinMoi[h.id] }))
-      await taiVeExcel([trangPin(dong)], `ma-pin${tenLop ? `-${tenLop}` : ''}.xlsx`)
+      await taiVeExcel([trangPin(dong)], `ma-pin${tenLop ? `-${tenLop}` : ''}.xls`)
     }, () => toast.success('Đã tải tệp Excel. Cất ở nơi riêng tư nhé.')),
     doiMa: () => lam(() => doiMaLop(lopId), m => { setMa(m); toast.success('Đã đổi mã lớp. Phiếu cũ không dùng được nữa.') }),
   }

@@ -8,8 +8,15 @@ export async function docTepExcel(tep) {
   return readSheet(tep)
 }
 
-/** Ghi tệp .xlsx nhiều trang ([{ sheet, data, columns }]) và tải về. Thư viện chỉ tải khi bấm (không làm nặng trang). */
+/** Ghi tệp .xls nhiều trang ([{ sheet, data, columns: [{ width }] }]) và tải về. Dùng kiểu .xls (Excel 97–2003) vì máy thư viện
+ *  chạy Excel 2003, không mở được .xlsx; Excel mới vẫn mở bình thường. Thư viện chỉ tải khi bấm (không làm nặng trang). */
 export async function taiVeExcel(cacTrang, tenTep) {
-  const { default: ghi } = await import('write-excel-file/browser')
-  await ghi(cacTrang).toFile(tenTep)
+  const { utils, writeFile } = await import('xlsx')
+  const tep = utils.book_new()
+  for (const t of cacTrang) {
+    const trang = utils.aoa_to_sheet(t.data.map(d => d.map(o => o?.value ?? o)))     // ô { value, fontWeight } → value (.xls không giữ chữ đậm)
+    trang['!cols'] = t.columns.map(c => ({ wch: c.width }))
+    utils.book_append_sheet(tep, trang, t.sheet)
+  }
+  writeFile(tep, tenTep, { bookType: 'biff8' })
 }

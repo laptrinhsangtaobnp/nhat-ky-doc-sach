@@ -19,7 +19,7 @@ export default function ThongKePage() {
   async function xuat() {
     setDangXuat(true)
     try {
-      await taiVeExcel(cacTrangExcel(t.tk, bang, tenPhamVi), `thong-ke-sang-kien_${t.tk.tu}_${t.tk.den}.xlsx`)
+      await taiVeExcel(cacTrangExcel(t.tk, bang, tenPhamVi), `thong-ke-sang-kien_${t.tk.tu}_${t.tk.den}.xls`)
     } catch {
       toast.error('Chưa xuất được tệp Excel, thử lại nhé.')
     } finally { setDangXuat(false) }

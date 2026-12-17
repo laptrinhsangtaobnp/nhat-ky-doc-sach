@@ -100,7 +100,7 @@ Có rồi thì dùng lại; thấy 2 hàm cùng việc thì gộp. Thêm / đổ
 | | `layTongQuan()`, `layGoiYDocTiep(sachId)`, `layNhinLai(hsId)`, `layLopTongQuan(lopId)` | rpc đọc (máy chủ tính cây / mốc / thống kê; người khác chỉ nhận con số) |
 | | `layNhatKy({hsId, sachId, camXuc, tuKhoa, trang})`, `layMotNhatKy(id)`, `NHAT_KY_MOI_TRANG` | bảng `nhat_ky` (RLS: em hết; GVCN / nhân viên chỉ lần "Cho cô xem"), 30 dòng/trang |
 | `thongKe.js` | `layThongKe({tu, den, phamVi, lopId})`, `laySoLieuSangKien()`, `luuSoLieu(chiSo, gt)` | chỉ nhân viên (rpc) |
-| `tepExcel.js` | `taiVeExcel(cacTrang, tenTep)` | ghi .xlsx nhiều trang (write-excel-file, tải khi bấm) |
+| `tepExcel.js` | `taiVeExcel(cacTrang, tenTep)` | ghi **.xls** nhiều trang, mở được cả Excel 2003 ở máy thư viện (SheetJS 0.20.3, để trong `vendor/` vì bản trên npm đã cũ; tải khi bấm) |
 | `thuThach.js` | `layThuThachCuaToi()`, `layThuThachLop(lopId)`, `taoThuThach(lopId, f)`, `ketThucThuThach(id)` | thử thách lớp (rpc, ném lỗi) |
 | `review.js` | `vietReview(sachId, noiDung, anTen)`, `xoaReview(sachId)`, `layReviewSach(sachId)` | HS viết / sửa (→ chờ duyệt lại) / xoá; trang sách (rpc) |
 | | `layReviewChoDuyet()`, `duyetReview(id, suaLuc)`, `khongDuyetReview(id, lyDo)` | nhân viên: hàng chờ (50), duyệt đúng bản đang xem, không duyệt / gỡ |

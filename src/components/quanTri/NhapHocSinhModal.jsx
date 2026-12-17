@@ -105,7 +105,7 @@ export default function NhapHocSinhModal({ namHoc, onDong }) {
           Trang “Mật khẩu dự phòng” trong tệp để thủ thư giữ, không cần phát.
         </div>
         {pin.lopLoi.length > 0 && <p className="text-sm text-red-700">Chưa tạo được PIN cho lớp {pin.lopLoi.join(', ')}. Mở “Mã lớp & PIN” của lớp đó để tạo.</p>}
-        <button onClick={() => taiVeExcel(trangTaiKhoan(pin.ds, thanhCong), `tai-khoan-hoc-sinh-${namHoc}.xlsx`).catch(() => alert('Chưa tải được tệp, bấm lại nhé'))} disabled={thanhCong.length === 0}
+        <button onClick={() => taiVeExcel(trangTaiKhoan(pin.ds, thanhCong), `tai-khoan-hoc-sinh-${namHoc}.xls`).catch(() => alert('Chưa tải được tệp, bấm lại nhé'))} disabled={thanhCong.length === 0}
           className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           <Download size={16} aria-hidden /> Tải tệp Excel mã PIN
         </button>
