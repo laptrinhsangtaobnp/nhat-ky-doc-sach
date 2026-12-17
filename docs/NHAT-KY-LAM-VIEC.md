@@ -4,7 +4,7 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 
 ---
 
-## 15/12/2026 — Tệp xuất ra mở được bằng Excel 2003, có PIN 4 số (nhánh `xuat-excel-pin`)
+## 15/12/2026 — Tệp xuất ra mở được bằng Excel 2003, có PIN 4 số (ĐÃ lên bản thật 17/12, 113e2be)
 
 - Thầy báo: tệp xuất ra là CSV và có 6 số trong khi PIN 4 số. Nguyên nhân: tệp cũ ghi MẬT KHẨU 6 số (đăng nhập kiểu thầy cô), không phải PIN.
 - Ảnh thầy gửi: máy thư viện dùng Excel 2003 → CSV dồn 1 cột, lỗi chữ; .xlsx cũng không mở được. MỌI tệp xuất (tài khoản, PIN, thống kê) nay là .xls
