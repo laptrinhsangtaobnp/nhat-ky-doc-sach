@@ -5,7 +5,7 @@
 //   { viec: 'tai_anh', anh: base64 }  → { duong, link }   (JPEG ≤ 1,5 MB, trình duyệt đã thu nhỏ)
 //   { viec: 'luu', id?, ngay, viec_da_lam, lop, noi_dung, anh } → { id }
 //   { viec: 'xoa', id }               → { id }
-// Kho ảnh "ap-dung" RIÊNG TƯ: chỉ xem được qua link tạm 6 giờ do hàm này cấp. Đổi link hội đồng → không xin được link ảnh mới.
+// Kho ảnh "ap-dung" RIÊNG TƯ (tự tạo ở lần tải ảnh đầu tiên): chỉ xem được qua link tạm 6 giờ do hàm này cấp. Đổi link hội đồng → không xin được link ảnh mới.
 import { neon as neonSql } from 'npm:@neondatabase/serverless@0.10.4'
 import { json, laOptions, neon, nguoiGoi, quanTriSupabase } from '../_shared/chung.ts'
 
@@ -58,7 +58,12 @@ Deno.serve(async (req) => {
       try { tep = Uint8Array.from(atob(chu), c => c.charCodeAt(0)) } catch { return json({ error: 'sai_anh' }, 400) }
       if (tep.length > TOI_DA || tep[0] !== 0xff || tep[1] !== 0xd8 || tep[2] !== 0xff) return json({ error: 'sai_anh' }, 400)
       const duong = `${toi.id}/${crypto.randomUUID()}.jpg`
-      const { error } = await sb.storage.from(KHO).upload(duong, tep, { contentType: 'image/jpeg', cacheControl: '21600' })
+      const tai = () => sb.storage.from(KHO).upload(duong, tep, { contentType: 'image/jpeg', cacheControl: '21600' })
+      let { error } = await tai()
+      if (error && /bucket not found/i.test(error.message)) {        // lần đầu dùng: tự tạo kho RIÊNG TƯ (chỉ JPEG ≤ 1,5 MB)
+        await sb.storage.createBucket(KHO, { public: false, fileSizeLimit: TOI_DA, allowedMimeTypes: ['image/jpeg'] })
+        ;({ error } = await tai())
+      }
       if (error) throw new Error('Chưa tải được ảnh: ' + error.message)
       return json({ duong, link: (await linkAnh(sb, [{ anh: [duong] }]))[duong] })
     }

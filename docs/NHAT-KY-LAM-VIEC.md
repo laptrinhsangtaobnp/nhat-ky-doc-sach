@@ -4,7 +4,11 @@ Ghi mới nhất ở trên. Mỗi phiên thêm 1 mục: đã làm, kiểm tra g�
 
 ---
 
-## 15/12/2026 — Nhật ký áp dụng sáng kiến (nhánh `nhat-ky-ap-dung`, CHƯA đưa lên bản thật)
+## 15/12/2026 — Nhật ký áp dụng sáng kiến (nhánh `nhat-ky-ap-dung`, 18/12 ĐÃ chạy SQL + đưa hàm, CHƯA gộp main)
+
+- 18/12 (thầy đồng ý): SQL đã chạy Neon 2 lần; Edge Function `nhat-ky-ap-dung` đã đưa lên. PAT KHÔNG có quyền ghi / lấy khoá service
+  → kho `ap-dung` do hàm TỰ TẠO ở lần tải ảnh đầu (riêng tư, JPEG ≤ 1,5 MB). `notify pgrst` chỉ làm mới một phần: thử quyền lúc đạt lúc 404
+  → chờ thầy bấm Refresh schema cache. Còn 5 ảnh thử 1 điểm ảnh mồ côi trong kho (test dừng giữa chừng); ảnh tải lên mà không lưu bài cũng sẽ mồ côi → cần dọn.
 
 - Theo skill của thầy, mẫu bên Lớp học số. Thủ thư / quản trị: menu "Nhật ký áp dụng" (`/thu-vien/ap-dung`) ghi ngày, lớp, việc, ghi chép, ≤ 6 ảnh;
   đọc chung, chỉ sửa / xoá bài của mình. Quản trị tạo link chỉ xem cho hội đồng (`/ap-dung/<mã>`), đổi link → link cũ hết dùng.
